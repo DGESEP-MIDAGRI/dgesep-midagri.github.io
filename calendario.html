@@ -7,21 +7,20 @@
 <title>Calendario de abastecimiento · Mercados mayoristas de Lima</title>
 <style>
 :root{
-  --bg1:#0f2418; --bg2:#081610;
-  --card:#15291d; --card2:#1b3324; --bord:rgba(255,255,255,.08);
-  --ink:#eaf3ea; --ink2:#a4bba9; --ink3:#78917e;
-  --acc:#4fb86a; --acc2:#8fd79b;
-  --good:#5ad98d; --goodbg:rgba(90,217,141,.15);
-  --bad:#ff7a7a;  --badbg:rgba(255,122,122,.14);
+  --bg1:#f3f6f2; --bg2:#eef3ee;
+  --card:#ffffff; --card2:#f4f8f4; --bord:#dfe7e0;
+  --ink:#18251e; --ink2:#4f6156; --ink3:#6b7d71;
+  --acc:#2f7a4a; --acc2:#1f6b3a;
+  --good:#1e8a4c; --goodbg:#e3f3e8;
+  --bad:#c0392b;  --badbg:#fbe9e7;
   --h1:#f58b27; --h2:#ffab55; --h3:#ffca91; --h4:#ffe6cc;
   --h5:#f1f3f1; --h6:#d9ead9; --h7:#acd2ac; --h8:#6fad71; --h9:#246b30;
 }
 *{box-sizing:border-box}
-html{background:#060f0a}
+html{background:#eef3ee}
 html,body{margin:0;padding:0;min-height:100%}
 body{
-  background:linear-gradient(170deg,var(--bg1) 0%,var(--bg2) 48%,#050d08 100%);
-  background-attachment:fixed; color:var(--ink);
+  background:var(--bg2); color:var(--ink);
   font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   font-size:15px; line-height:1.45; -webkit-font-smoothing:antialiased;
   padding:0 0 96px;
@@ -30,9 +29,9 @@ body{
 .kick{font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink3);
   font-weight:600;margin:26px 0 6px}
 h1{font-size:27px;line-height:1.16;font-weight:700;margin:0 0 12px;letter-spacing:-.4px}
-.stamp{display:inline-block;font-size:12px;color:var(--ink2);background:rgba(255,255,255,.055);
+.stamp{display:inline-block;font-size:12px;color:#e3eee3;background:rgba(255,255,255,.1);
   border:1px solid var(--bord);border-radius:999px;padding:5px 13px}
-.card{background:var(--card);border:1px solid var(--bord);border-radius:15px;
+.card{background:var(--card);border:1px solid var(--bord);border-radius:15px;box-shadow:0 2px 7px #253b2210;
   padding:15px 16px;margin:11px 0}
 .kpi{border-left:3px solid var(--acc);border-radius:11px}
 .kpi .lab{font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink3);font-weight:600}
@@ -49,16 +48,16 @@ h1{font-size:27px;line-height:1.16;font-weight:700;margin:0 0 12px;letter-spacin
 .mini3 .val{font-size:19px;font-weight:700;margin-top:5px;letter-spacing:-.3px}
 h2{font-size:20px;font-weight:700;margin:28px 0 4px;letter-spacing:-.2px;
   padding-left:11px;border-left:4px solid var(--acc);line-height:1.2}
-.rule{height:1px;background:linear-gradient(90deg,rgba(79,184,106,.55),rgba(255,255,255,.04));margin:11px 0 4px}
+.rule{height:1px;background:linear-gradient(90deg,rgba(47,122,74,.45),rgba(47,122,74,0));margin:11px 0 4px}
 .note{font-size:13px;color:var(--ink2);margin:9px 0 2px}
 .note.sm{font-size:12px;color:var(--ink3)}
 .find .t{color:var(--acc2);font-weight:700;font-size:15px;margin-bottom:5px}
 .find p{margin:0;font-size:14.5px;color:#d8e7da}
-b.n{color:#fff;font-weight:700}
+b.n{color:var(--ink);font-weight:700}
 .seg{display:flex;gap:6px;margin:12px 0 10px}
-.seg button{flex:1;background:rgba(255,255,255,.05);border:1px solid var(--bord);color:var(--ink2);
+.seg button{flex:1;background:var(--card);border:1px solid var(--bord);color:var(--ink2);
   border-radius:10px;padding:9px 0;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
-.seg button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#07160d;font-weight:700}
+.seg button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
 .selrow{display:flex;align-items:center;gap:9px;margin:4px 0 2px}
 .selrow label{font-size:12.5px;color:var(--ink3)}
 select{background:var(--card2);color:var(--ink);border:1px solid var(--bord);border-radius:9px;
@@ -68,11 +67,11 @@ select{background:var(--card2);color:var(--ink);border:1px solid var(--bord);bor
 table.cal{border-collapse:separate;border-spacing:2px;width:100%;table-layout:fixed}
 table.cal th{font-size:10px;font-weight:600;color:var(--ink3);letter-spacing:.03em;padding:0 0 3px;text-align:center}
 table.cal th.n{text-align:left;padding-left:3px;width:84px;position:sticky;left:0;background:var(--card);z-index:2}
-table.cal td.n{font-size:12px;color:#d4e6d7;padding-right:5px;white-space:nowrap;max-width:118px;
+table.cal td.n{font-size:12px;color:var(--ink);padding-right:5px;white-space:nowrap;max-width:118px;
   overflow:hidden;text-overflow:ellipsis;max-width:100px;position:sticky;left:0;background:var(--card);z-index:2}
 table.cal td.c{height:26px;border-radius:4px;cursor:pointer;padding:0;
   text-align:center;font-size:9px;font-weight:700;letter-spacing:-.2px;font-variant-numeric:tabular-nums}
-table.cal td.c.pk{box-shadow:inset 0 0 0 1.6px #fff}
+table.cal td.c.pk{box-shadow:inset 0 0 0 1.8px #fff,0 0 0 1.5px #18251e}
 table.cal td.c.on{box-shadow:inset 0 0 0 2.4px var(--acc2)}
 .lg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px 8px;margin-top:11px;font-size:11.5px;color:var(--ink2)}
 .lg .bar{grid-column:1/-1;display:grid;grid-template-columns:repeat(9,1fr);height:10px;border-radius:5px;overflow:hidden}
@@ -83,31 +82,34 @@ table.cal td.c.on{box-shadow:inset 0 0 0 2.4px var(--acc2)}
 .lg .legend-title b{color:var(--ink2);font-weight:600}
 
 #tip{position:fixed;left:0;right:0;bottom:0;z-index:40;transform:translateY(102%);
-  transition:transform .18s ease;background:#17301f;border-top:1px solid rgba(255,255,255,.12);
-  padding:13px 16px calc(15px + env(safe-area-inset-bottom));box-shadow:0 -8px 28px rgba(0,0,0,.45)}
+  transition:transform .18s ease;background:#fff;border-top:1px solid var(--bord);
+  padding:13px 16px calc(15px + env(safe-area-inset-bottom));box-shadow:0 -8px 28px rgba(20,40,28,.18)}
 #tip.on{transform:translateY(0)}
+#tip:not(.on){visibility:hidden}
 #tip .tt{font-weight:700;font-size:15px;margin-bottom:5px}
 #tip .ln{font-size:13px;color:var(--ink2);display:flex;justify-content:space-between;gap:14px;padding:2px 0}
-#tip .ln b{color:#fff;font-weight:600}
+#tip .ln b{color:var(--ink);font-weight:600}
 #tip .x{position:absolute;top:9px;right:12px;background:none;border:0;color:var(--ink3);font-size:21px;cursor:pointer;line-height:1}
-.brand{display:inline-flex;background:#fff;border-radius:9px;padding:7px 12px;margin:20px 0 4px}
+.brand{display:inline-flex;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.12);border-radius:9px;padding:7px 12px;margin:20px 0 4px}
 .brand img{height:30px;width:auto;display:block}
-.yearbox{background:var(--card);border:1px solid var(--bord);border-radius:15px;padding:13px 0 12px;margin:14px 0 2px}
-.ylab{font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:#fff;
+.yearbox{background:var(--card);border:1px solid var(--bord);border-radius:15px;padding:13px 0 12px;margin:14px 0 2px;box-shadow:0 2px 7px #253b2210}
+.ylab{font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink2);
   font-weight:800;padding:0 15px 10px;display:flex;align-items:center;gap:9px}
-.ysel{font-size:17px;letter-spacing:-.3px;text-transform:none;color:#fff;font-weight:800}
+.ysel{font-size:17px;letter-spacing:-.3px;text-transform:none;color:var(--acc2);font-weight:800}
 .years{display:flex;gap:7px;overflow-x:auto;-webkit-overflow-scrolling:touch;
   padding:2px 15px 4px;scrollbar-width:none}
 .years::-webkit-scrollbar{display:none}
-.years button{flex:0 0 auto;background:rgba(255,255,255,.055);border:1px solid var(--bord);
-  color:#fff;border-radius:999px;padding:9px 15px;font:inherit;font-size:14px;
+.years button{flex:0 0 auto;background:var(--card2);border:1px solid var(--bord);
+  color:var(--ink);border-radius:999px;padding:9px 15px;font:inherit;font-size:14px;
   font-weight:800;cursor:pointer;font-variant-numeric:tabular-nums}
 .years button[aria-pressed="true"]{background:#28723c;border-color:var(--acc);color:#fff;
-  font-weight:800;box-shadow:0 2px 14px rgba(79,184,106,.35)}
+  font-weight:800;box-shadow:0 2px 10px rgba(40,114,60,.25)}
 
 /* ---------- hero ---------- */
-.hero{background:linear-gradient(165deg,#1b4a2c 0%,#12331f 55%,rgba(8,22,16,0) 100%);
-  padding:4px 0 22px;margin-bottom:6px}
+.hero{background:linear-gradient(115deg,#124b2b 0%,#1b6137 58%,#32794b 100%);color:#fff;
+  padding:4px 0 24px;margin-bottom:6px}
+.hero h1{color:#fff}
+.hero .kick{color:#cfe3cf}
 .hero .wrap{padding-top:2px}
 
 /* ---------- escritorio: la misma página, ampliada ---------- */
@@ -142,7 +144,7 @@ table.cal td.c.on{box-shadow:inset 0 0 0 2.4px var(--acc2)}
   table.cal td.c{height:32px;font-size:12.5px}
   .lg{font-size:12.5px;max-width:760px}
   #tip{left:auto;right:26px;bottom:26px;width:420px;border-radius:15px;
-    border:1px solid rgba(255,255,255,.14);padding:16px 18px}
+    border:1px solid var(--bord);padding:16px 18px}
   #tip.on{transform:translateY(0)}
   #tip:not(.on){transform:translateY(130%)}
   footer{font-size:13px}
@@ -185,17 +187,17 @@ footer b{color:var(--ink2);font-weight:600}
     <div class="years" id="productos" role="group" aria-label="Segmentador de productos"></div>
   </div>
 
+  <!-- Ocultos a pedido: indicadores y "Lo más relevante" (se mantienen para el script) -->
+  <div style="display:none" aria-hidden="true">
   <div id="kpis"></div>
   <div class="mini3" id="mini"></div>
-
-  <h2>Lo más relevante</h2>
-  <div class="rule"></div>
   <div id="finds"></div>
+  </div>
 
   <h2>Calendario de abastecimiento</h2>
   <div class="rule"></div>
   <p class="note" id="calDesc"></p>
-  <div class="seg" id="segPeriodo" role="group" aria-label="Periodo del calendario">
+  <div class="seg" id="segPeriodo" role="group" aria-label="Periodo del calendario" style="display:none">
     <button data-v="actual" aria-pressed="true">Año seleccionado</button>
     <button data-v="historico" aria-pressed="false">Promedio histórico</button>
   </div>
@@ -737,8 +739,8 @@ function pintaCal(){
   const historico=CAL_PERIODO==='historico', hasta=mesTope(ANIO);
   const periodo = historico ? `${D.anios[0]}–${D.meta.anio_max}` : `enero–${MESL[hasta]} de ${ANIO}`;
   $('calDesc').textContent = historico
-    ? `Promedio histórico ${periodo}, excluyendo los meses de El Niño costero. Los indicadores superiores corresponden al año seleccionado, no al promedio histórico. El recuadro blanco marca el mes de mayor ingreso de cada fila.`
-    : `Distribución del volumen registrado entre ${periodo}. Cada fila representa el 100 % de su volumen en el periodo. El recuadro blanco marca el mes de mayor ingreso de cada fila.${hasta<12?' Los meses posteriores al corte se muestran sin datos.':''}`;
+    ? `Promedio histórico ${periodo}, excluyendo los meses de El Niño costero. Los indicadores superiores corresponden al año seleccionado, no al promedio histórico. El recuadro con borde marca el mes de mayor ingreso de cada fila.`
+    : `Distribución del volumen registrado entre ${periodo}. Cada fila representa el 100 % de su volumen en el periodo. El recuadro con borde marca el mes de mayor ingreso de cada fila.${hasta<12?' Los meses posteriores al corte se muestran sin datos.':''}`;
   const filas = construirFilas(FILAS_MODO);
   $('calContext').textContent = nombreSeleccion() + ' · ' + tipoFila() + ' · ' + periodo + ' · ' + filas.length + (filas.length===1?' fila':' filas');
   if(!filas.length){
@@ -769,7 +771,7 @@ function pintaCal(){
     h += `<tr><td class="n" title="${f.nom}">${f.icono ? f.icono + ' ' : ''}${f.nom}</td>`;
     for(let m = 1; m <= 12; m++){
       const v = f.ie[m], p = paso(v);
-      const bg = p < 0 ? 'rgba(255,255,255,.04)' : PALETA[p];
+      const bg = p < 0 ? '#f1f4f1' : PALETA[p];
       const tk = p < 0 ? 'var(--ink3)' : TINTA[p];
       h += `<td class="c${m === rz.pico ? ' pk' : ''}" style="background:${bg};color:${tk}"
              data-f="${fi}" data-m="${m}" tabindex="0" role="button"
