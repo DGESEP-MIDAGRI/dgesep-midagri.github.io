@@ -271,6 +271,13 @@ svg{width:100%;height:auto;display:block}
 }
 
 
+/* Ajustes 7 dic: mes proyectado junto a la brecha, orígenes con signo y color */
+.mesfield{max-width:340px;flex:none;margin:0 0 14px}
+.filterline .field{max-width:520px}
+.origin b.baja{color:#c0392b}
+.origin b.sube{color:#1e8a4c}
+.ejetit{fill:#577062;font-size:11px;font-weight:700}
+@media(max-width:760px){.filterline{grid-template-columns:1fr}.mesfield{max-width:none}}
 </style>
 </head>
 <body>
@@ -290,10 +297,6 @@ svg{width:100%;height:auto;display:block}
     <div class="field">
       <label for="esc">Escenario</label>
       <select id="esc"></select>
-    </div>
-    <div class="field">
-      <label for="mes">Mes proyectado</label>
-      <select id="mes"></select>
     </div>
   </div>
   <div class="escnote" id="escnote"></div>
@@ -335,6 +338,10 @@ svg{width:100%;height:auto;display:block}
 </section>
 
 <section class="panel" style="margin-top:12px">
+    <div class="field mesfield">
+      <label for="mes">Mes proyectado</label>
+      <select id="mes"></select>
+    </div>
     <h2>Brecha mensual proyectada</h2>
     <div class="small" id="trenddesc"></div>
     <div class="chart" id="trend"></div>
@@ -345,6 +352,8 @@ svg{width:100%;height:auto;display:block}
     <div class="detail" id="trenddetail"></div>
   </section>
 
+<!-- Calendario de brecha oculto a pedido (se mantiene para que el script no falle) -->
+<div style="display:none" aria-hidden="true">
 <div class="sectionhead">
   <h2>Calendario de brecha proyectada</h2>
   <div class="small">Oferta esperada frente a la oferta normal del mismo mes, por producto. Selecciona una celda para ver las toneladas.</div>
@@ -362,14 +371,15 @@ svg{width:100%;height:auto;display:block}
   <div class="calwrap" id="calendar"></div>
   <div class="detail" id="caldetail"></div>
 </section>
+</div>
 
 <div class="sectionhead">
   <h2>Orígenes con mayor caída proyectada</h2>
-  <div class="small">Regiones y otros orígenes de ingreso a Lima, no producción regional. Diferencias calculadas por producto y origen.</div>
+  <div class="small">Regiones y otros orígenes de ingreso a Lima, no producción regional. Diferencia en toneladas frente a la oferta normal del mes elegido: <b style="color:#c0392b">caída con signo menos (−)</b> y <b style="color:#1e8a4c">aumento con signo más (+)</b>.</div>
 </div>
 <section class="panel">
   <div class="origins" id="origins"></div>
-  <div class="small" style="margin-top:9px">Las caídas por origen pueden coexistir con aumentos desde otros orígenes; por ello no se suman a la brecha general.</div>
+  <div class="small" style="margin-top:9px">Se muestran hasta 5 orígenes con mayor caída y hasta 5 con mayor aumento del producto elegido; los orígenes sin cambio no aparecen.</div>
 </section>
 
 <footer class="foot" id="foot"></footer>
@@ -401,6 +411,16 @@ const corchete=(x1,x2,yl,yt,txt)=>
   `<path d="M${x1} ${yl-4} L${x1} ${yl} L${x2} ${yl} L${x2} ${yl-4}" fill="none" stroke="#9db4a4" stroke-width="1.5"/>`+
   `<text x="${(x1+x2)/2}" y="${yt}" text-anchor="middle" class="cuttext">${txt}</text>`;
 const ejeTxt=(v,esc)=>esc>=10000?fmt(v/1000,0)+'k':esc>=1000?fmt(v/1000,1)+'k':fmt(v,0);
+/* eje en miles de toneladas: marcas redondas (1, 2, 2,5 o 5 x 10^k) y los decimales justos */
+function marcas(lo,hi,n=4){
+  const raw=(hi-lo)/n||1, mag=Math.pow(10,Math.floor(Math.log10(raw)));
+  const step=[1,2,5,10].map(f=>f*mag).find(s=>s>=raw);
+  const a=Math.floor(lo/step)*step, b=Math.ceil(hi/step)*step, out=[];
+  for(let v=a;v<=b+step/2;v+=step)out.push(Math.abs(v)<step/1e6?0:v);
+  const sm=step/1000; let dec=0; while(dec<3&&Math.abs(Math.round(sm*10**dec)-sm*10**dec)>1e-9)dec++;
+  return {lo:a,hi:b,vals:out,dec};
+}
+const ejeMil=(v,dec)=>{if(v===0)return '0';const s=fmt(Math.abs(v)/1000,dec);return v<0&&s.replace(/[0,.]/g,'')!==''?'−'+s:s};
 const cellTxt=v=>{if(!SMALL)return pct(v);const r=Math.round(v)||0;return (r>0?'+':'')+fmt(r,0)};
 
 /* corte observado / proyectado */
@@ -410,7 +430,7 @@ const PRIMERA_PROY=P.mes.findIndex(x=>x>CUTMES);
 
 /* estado */
 /* por defecto, el escenario cuya referencia es el mismo mes del año anterior */
-let esc=Math.max(0,P.esc.findIndex(e=>e.id==='PROY2526')), mes=PRIMERA_PROY<0?P.mes.length-1:PRIMERA_PROY, product=-1;
+let esc=Math.max(0,P.esc.findIndex(e=>e.id==='PROY2526')), mes=PRIMERA_PROY<0?P.mes.length-1:PRIMERA_PROY, product=0;  /* sin opción Todos: arranca en el primer producto */
 
 /* ------------------------------------------------------------------ */
 /* agregados de OFERTA_LIMA                                            */
@@ -475,7 +495,7 @@ function setMeses(){
 }
 function setProducts(){
   $('pselected').textContent=product<0?'Todos':short(P.p[product]);
-  $('pills').innerHTML=[-1,...P.p.map((_,i)=>i)].map(i=>
+  $('pills').innerHTML=P.p.map((_,i)=>i).map(i=>
     `<button data-p="${i}" aria-pressed="${i===product}">${i<0?'Todos':ESC(short(P.p[i]))}</button>`).join('');
   $('pills').querySelectorAll('button').forEach(b=>b.onclick=()=>{product=+b.dataset.p;render()});
 }
@@ -530,12 +550,14 @@ function drawTrend(){
   const ps=universe(), n=P.mes.length;
   const arr=P.mes.map((_,i)=>agrega(esc,i,ps));
   const vals=arr.map(o=>o?o.gap:0);
-  const hi=Math.max(0,...vals), lo=Math.min(0,...vals), rg=(hi-lo)||1;
-  const W=anchoDe('trend'),H=248,left=52,top=16,bottom=192,right=W-10,G=SMALL?4:10,bw=(right-left)/n;
+  const MK=marcas(Math.min(0,...vals),Math.max(0,...vals)||1);
+  const hi=MK.hi, lo=MK.lo, rg=(hi-lo)||1;
+  const W=anchoDe('trend'),H=256,left=52,top=26,bottom=200,right=W-10,G=SMALL?4:10,bw=(right-left)/n;
   const y=v=>bottom-(v-lo)/rg*(bottom-top), y0=y(0);
-  let h=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Brecha mensual proyectada en toneladas">`;
-  for(let i=0;i<=4;i++){const v=lo+rg*i/4, yy=y(v);
-    h+=`<line x1="${left}" x2="${right}" y1="${yy}" y2="${yy}" stroke="#dce9dd"/><text x="${left-5}" y="${yy+3}" text-anchor="end" class="chartlabel">${ejeTxt(v,Math.max(Math.abs(hi),Math.abs(lo)))}</text>`}
+  let h=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Brecha mensual proyectada en miles de toneladas">`;
+  h+=`<text x="4" y="11" class="ejetit">Miles de toneladas</text>`;
+  for(const v of MK.vals){const yy=y(v);
+    h+=`<line x1="${left}" x2="${right}" y1="${yy}" y2="${yy}" stroke="#dce9dd"/><text x="${left-5}" y="${yy+3}" text-anchor="end" class="chartlabel">${ejeMil(v,MK.dec)}</text>`}
   h+=`<line x1="${left}" x2="${right}" y1="${y0}" y2="${y0}" stroke="#9db4a4" stroke-width="1.5"/>`;
   for(let i=0;i<n;i++){
     const o=arr[i], x=left+bw*i+G/2, w=bw-G;
@@ -586,14 +608,19 @@ function drawCal(){
 /* ------------------------------------------------------------------ */
 function drawOrigins(){
   const ps=universe();
-  const a=P.d.map((name,d)=>{
-    let gap=0;
+  /* diferencia neta por origen: oferta esperada menos oferta normal */
+  const todos=P.d.map((name,d)=>{
+    let dif=0,hay=false;
     for(const p of ps){const b=AGD.get(esc+'|'+mes+'|'+p+'|'+d);
-      if(b&&b[0]>0)gap+=Math.max(0,b[0]-b[1])}
-    return {name,gap}}).filter(x=>x.gap>0).sort((a,b)=>b.gap-a.gap).slice(0,5);
+      if(b&&(b[0]>0||b[1]>0)){dif+=b[1]-b[0];hay=true}}
+    return {name,dif,hay}}).filter(x=>x.hay&&Math.abs(x.dif)>=0.5);
+  const bajan=todos.filter(x=>x.dif<0).sort((a,b)=>a.dif-b.dif).slice(0,5);
+  const suben=todos.filter(x=>x.dif>0).sort((a,b)=>b.dif-a.dif).slice(0,5);
+  const a=bajan.concat(suben);
+  const tn=v=>(v<0?'−':'+')+fmt(Math.abs(v));
   $('origins').innerHTML=a.length
-    ? a.map(x=>`<div class="origin"><span>${ESC(x.name)}</span><b class="neg">${fmt(x.gap)} <span>t</span></b></div>`).join('')
-    : '<div class="empty">Sin caída proyectada por origen en este mes.</div>';
+    ? a.map(x=>`<div class="origin"><span>${ESC(x.name)}</span><b class="${x.dif<0?'baja':'sube'}" title="${x.dif<0?'Caída':'Aumento'} frente a la oferta normal">${tn(x.dif)} <span>t</span></b></div>`).join('')
+    : '<div class="empty">Sin diferencias por origen en este mes.</div>';
 }
 
 /* ------------------------------------------------------------------ */
@@ -614,12 +641,14 @@ function drawTraj(){
   const n=pts.length, vals=pts.flatMap(q=>[q.obs,q.proy,q.ref]).filter(Number.isFinite);
   if(!vals.length){$('traj').innerHTML='<div class="empty">Sin serie para esta selección.</div>';return}
   const vmin=Math.min(...vals), vmax=Math.max(...vals), pad=(vmax-vmin)*0.18||Math.max(1,vmax*0.05);
-  const lo=Math.max(0,vmin-pad), hi=vmax+pad, rg=(hi-lo)||1;
-  const W=anchoDe('traj'),H=272,left=56,top=16,bottom=214,right=W-24;
+  const MK=marcas(Math.max(0,vmin-pad), vmax+pad);
+  const lo=Math.max(0,MK.lo), hi=MK.hi, rg=(hi-lo)||1;
+  const W=anchoDe('traj'),H=280,left=56,top=26,bottom=222,right=W-24;
   const x=i=>left+(right-left)*(n===1?0.5:i/(n-1)), y=v=>bottom-(v-lo)/rg*(bottom-top);
-  let h=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Ingreso observado y oferta proyectada">`;
-  for(let i=0;i<=4;i++){const v=lo+rg*i/4,yy=y(v);
-    h+=`<line x1="${left}" x2="${right}" y1="${yy}" y2="${yy}" stroke="#dce9dd"/><text x="${left-6}" y="${yy+3}" text-anchor="end" class="chartlabel">${ejeTxt(v,hi)}</text>`}
+  let h=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Ingreso observado y oferta proyectada, en miles de toneladas">`;
+  h+=`<text x="4" y="11" class="ejetit">Miles de toneladas</text>`;
+  for(const v of MK.vals){ if(v<lo-1e-9)continue; const yy=y(v);
+    h+=`<line x1="${left}" x2="${right}" y1="${yy}" y2="${yy}" stroke="#dce9dd"/><text x="${left-6}" y="${yy+3}" text-anchor="end" class="chartlabel">${ejeMil(v,MK.dec)}</text>`}
   const ci=pts.findIndex(q=>q.key>CUTMES);
   const cx=ci>0?x(ci)-((right-left)/(n-1))/2:null;
   if(cx!==null)h+=`<line x1="${cx}" x2="${cx}" y1="${top}" y2="${bottom}" class="cutline"/>`;
