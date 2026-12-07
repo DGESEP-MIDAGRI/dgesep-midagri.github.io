@@ -166,6 +166,38 @@ footer b{color:var(--ink2);font-weight:600}
 #cal .empty{padding:14px 8px;color:var(--ink2);font-size:13px}
 @media(min-width:760px){.productbox{margin-top:0}#productos button{padding:8px 13px}}
 @media(max-width:759px){table.cal th.n,table.cal td.n{width:106px;max-width:106px}table.cal{min-width:420px}}
+/* Gráficos de pie: toneladas por región y por variedad */
+.pies{display:grid;gap:11px;margin-top:8px}
+.piecard{margin:0;container-type:inline-size}
+.piecard h3{font-size:16px;font-weight:700;margin:0 0 10px;letter-spacing:-.1px}
+.extremos{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}
+.extremos > div{background:var(--card2);border:1px solid var(--bord);border-radius:10px;padding:8px 10px;min-width:0}
+.extremos .lab{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);font-weight:700}
+.extremos .nom{font-weight:700;font-size:14px;margin-top:2px;overflow-wrap:anywhere;line-height:1.25}
+.extremos .val{font-size:12.5px;color:var(--ink2);font-variant-numeric:tabular-nums;margin-top:2px}
+.extremos .mx{border-left:3px solid var(--good)} .extremos .mn{border-left:3px solid var(--h1)}
+.extremos .solo{grid-column:1/-1}
+.piebody{display:flex;flex-direction:column;align-items:center;gap:12px}
+.piebody svg{width:180px;height:180px;flex:0 0 auto;display:block}
+.piebody svg path,.piebody svg circle{cursor:pointer;outline:none}
+.piebody svg path:hover,.piebody svg path:focus,.piebody svg circle:hover{opacity:.82}
+.pieleg{list-style:none;margin:0;padding:0;width:100%;font-size:13px;align-self:stretch}
+.pieleg li{display:grid;grid-template-columns:12px minmax(0,1fr) auto 52px;gap:8px;align-items:center;
+  padding:6px 2px;border-bottom:1px solid var(--bord);cursor:pointer}
+.pieleg li:last-child{border-bottom:0}
+.pieleg .sw{width:12px;height:12px;border-radius:3px}
+.pieleg .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
+.pieleg .tt{font-variant-numeric:tabular-nums;text-align:right;color:var(--ink);font-weight:600}
+.pieleg .pp{font-variant-numeric:tabular-nums;text-align:right;color:var(--ink3)}
+details.todas{margin-top:10px;font-size:13px;border-top:1px solid var(--bord);padding-top:9px}
+details.todas summary{cursor:pointer;color:var(--acc2);font-weight:600}
+details.todas ol{margin:8px 0 0;padding:0 4px 0 24px;max-height:280px;overflow:auto}
+details.todas li{padding:3px 0;color:var(--ink2)}
+details.todas li span{display:flex;justify-content:space-between;gap:10px}
+details.todas li b{font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pies .empty{color:var(--ink2);font-size:13px;padding:8px 0}
+@container (min-width:430px){.piebody{flex-direction:row;align-items:center;gap:18px}.piebody svg{width:170px;height:170px}}
+@media(min-width:760px){.pies{grid-template-columns:1fr 1fr;gap:13px}.piecard{padding:17px 18px}}
 </style>
 </head>
 <body>
@@ -183,7 +215,7 @@ footer b{color:var(--ink2);font-weight:600}
   </div>
 
   <div class="yearbox productbox">
-    <div class="ylab">Producto de interés <span class="ysel" id="pLab">Todos</span></div>
+    <div class="ylab">Producto de interés <span class="ysel" id="pLab">Ají Fresco</span></div>
     <div class="years" id="productos" role="group" aria-label="Segmentador de productos"></div>
   </div>
 
@@ -214,6 +246,15 @@ footer b{color:var(--ink2);font-weight:600}
     <span id="rango">Menor · −25 % o menos</span><span id="rangoMedio">Promedio</span><span id="rango2">Mayor · +25 % o más</span>
   </div>
   <p class="note sm" id="notaCal"></p>
+
+  <!-- Gráficos de pie: toneladas por región y por variedad -->
+  <h2>Volumen por región y por variedad</h2>
+  <div class="rule"></div>
+  <p class="note" id="pieDesc"></p>
+  <div class="pies">
+    <div class="card piecard" id="pieDep"></div>
+    <div class="card piecard" id="pieVar"></div>
+  </div>
 
   <footer>
     <b>Fuente:</b> MIDAGRI — Dirección General de Estadística, Seguimiento y Evaluación de Políticas.
@@ -567,7 +608,7 @@ let ANIO = D.meta.anio_max;
 let FILAS_MODO = 'prod';
 let CAL_PERIODO = 'actual';
 let CACHE = {};
-let PRODUCTO = null;
+let PRODUCTO = 0;   // sin opción "Todos": arranca en el primer producto (Ají)
 const nombreSeleccion = () => PRODUCTO===null ? 'Todos los productos' : nomP(D.prods[PRODUCTO]);
 const tipoFila = () => ({prod:'Producto',dep:'Región',var:'Variedad'})[FILAS_MODO];
 const tipoPlural = () => ({prod:'productos',dep:'regiones',var:'variedades'})[FILAS_MODO];
@@ -806,6 +847,105 @@ function pintaCal(){
   });
 }
 
+/* ---------- gráficos de pie: toneladas por región y por variedad ---------- */
+const PIE_COL = ['#257de0','#f47230','#00b894','#f2a600','#ee7fac'];   // 5 porciones + "Otras"
+const PIE_OTRAS = '#6b746e';
+let PIE_DATA = {};
+function datosPie(dim){
+  const iy = D.anios.indexOf(ANIO), hasta = mesTope(ANIO);
+  const src = dim === 'dep' ? D.cubo : D.cubov;
+  const acc = new Map();
+  for(const r of src){
+    if(!S.prods.has(r[0]) || r[2] !== iy || r[3] > hasta) continue;
+    if(dim === 'dep' && !depOk(r[1])) continue;
+    acc.set(r[1], (acc.get(r[1]) || 0) + r[4]);
+  }
+  const items = [...acc.entries()].filter(([,v]) => v > 0)
+    .map(([i,v]) => ({nom: dim === 'dep' ? nomD(D.deps[i]) : D.vars[i], t: v}))
+    .sort((a,b) => b.t - a.t);
+  const tot = items.reduce((a,b) => a + b.t, 0);
+  items.forEach((o,k) => { o.p = tot > 0 ? o.t/tot*100 : 0; o.k = k + 1; });
+  let rebanadas = items;
+  if(items.length > 6){
+    const resto = items.slice(5), tR = resto.reduce((a,b) => a + b.t, 0);
+    rebanadas = items.slice(0,5).concat([{nom: dim === 'dep' ? 'Otras regiones' : 'Otras variedades',
+      t: tR, p: tot > 0 ? tR/tot*100 : 0, otras: resto.length}]);
+  }
+  rebanadas.forEach((o,k) => o.col = o.otras ? PIE_OTRAS : PIE_COL[k]);
+  return {items, rebanadas, tot};
+}
+function fmtT(v){ return fmt(v, v < 10 ? 1 : 0) + ' t'; }
+function fmtP(v){ return (v < 0.1 && v > 0 ? '<0,1' : fmt(v,1)) + ' %'; }
+function svgPie(reb, dim){
+  const cx = 100, cy = 100, r = 96;
+  if(reb.length === 1){
+    return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${reb[0].col}" data-d="${dim}" data-s="0" tabindex="0" role="button" aria-label="${reb[0].nom}: ${fmtT(reb[0].t)}, 100 %"><title>${reb[0].nom} · ${fmtT(reb[0].t)} · 100 %</title></circle>`;
+  }
+  let a0 = -Math.PI/2, h = '';
+  const tot = reb.reduce((a,b) => a + b.t, 0);
+  reb.forEach((o,k) => {
+    const ang = o.t/tot * 2*Math.PI, a1 = a0 + ang;
+    const x0 = cx + r*Math.cos(a0), y0 = cy + r*Math.sin(a0);
+    const x1 = cx + r*Math.cos(a1), y1 = cy + r*Math.sin(a1);
+    const big = ang > Math.PI ? 1 : 0;
+    h += `<path d="M${cx},${cy} L${x0.toFixed(2)},${y0.toFixed(2)} A${r},${r} 0 ${big} 1 ${x1.toFixed(2)},${y1.toFixed(2)} Z"
+      fill="${o.col}" stroke="#fff" stroke-width="2" stroke-linejoin="round" data-d="${dim}" data-s="${k}" tabindex="0" role="button"
+      aria-label="${o.nom}: ${fmtT(o.t)}, ${fmtP(o.p)}"><title>${o.nom} · ${fmtT(o.t)} · ${fmtP(o.p)}</title></path>`;
+    a0 = a1;
+  });
+  return h;
+}
+function tarjetaPie(dim){
+  const R = PIE_DATA[dim] = datosPie(dim);
+  const titulo = dim === 'dep' ? 'Por región de origen' : 'Por variedad';
+  const plural = dim === 'dep' ? 'regiones' : 'variedades';
+  if(!R.items.length) return `<h3>${titulo}</h3><div class="empty">Sin registros en este periodo.</div>`;
+  const mx = R.items[0], mn = R.items[R.items.length - 1];
+  const extremos = R.items.length === 1
+    ? `<div class="mx solo"><div class="lab">${dim === 'dep' ? 'Única región' : 'Única variedad'}</div><div class="nom">${mx.nom}</div><div class="val">${fmtT(mx.t)} · 100 %</div></div>`
+    : `<div class="mx"><div class="lab">Mayor ingreso</div><div class="nom">${mx.nom}</div><div class="val">${fmtT(mx.t)} · ${fmtP(mx.p)}</div></div>
+       <div class="mn"><div class="lab">Menor ingreso</div><div class="nom">${mn.nom}</div><div class="val">${fmtT(mn.t)} · ${fmtP(mn.p)}</div></div>`;
+  const leyenda = R.rebanadas.map((o,k) =>
+    `<li data-d="${dim}" data-s="${k}" tabindex="0" role="button"><span class="sw" style="background:${o.col}"></span>
+       <span class="nm" title="${o.nom}">${o.nom}${o.otras ? ` (${o.otras})` : ''}</span><span class="tt">${fmtT(o.t)}</span><span class="pp">${fmtP(o.p)}</span></li>`).join('');
+  const todas = R.items.length > 6
+    ? `<details class="todas"><summary>Ver las ${R.items.length} ${plural}, de mayor a menor</summary><ol>` +
+      R.items.map(o => `<li><span>${o.nom}<b>${fmtT(o.t)} · ${fmtP(o.p)}</b></span></li>`).join('') + '</ol></details>'
+    : '';
+  return `<h3>${titulo}</h3><div class="extremos">${extremos}</div>
+    <div class="piebody"><svg viewBox="0 0 200 200" role="img" aria-label="Gráfico de pie ${titulo.toLowerCase()}">${svgPie(R.rebanadas, dim)}</svg>
+    <ul class="pieleg">${leyenda}</ul></div>${todas}`;
+}
+function pintaPies(){
+  const hasta = mesTope(ANIO);
+  const periodo = hasta < 12 ? `entre enero y ${MESL[hasta]} de ${ANIO}` : `en ${ANIO}`;
+  const tot = datosPie('dep').tot;
+  $('pieDesc').innerHTML = tot > 0
+    ? `Toneladas de <b class="n">${nombreSeleccion().toLowerCase()}</b> que ingresaron a los mercados mayoristas de Lima ${periodo}: <b class="n">${fmtT(tot)}</b>. Ordenado de la que más ingresa a la que menos. Toca una porción para ver el detalle.`
+    : `No hay ingresos de ${nombreSeleccion().toLowerCase()} registrados ${periodo}.`;
+  $('pieDep').innerHTML = tarjetaPie('dep');
+  $('pieVar').innerHTML = tarjetaPie('var');
+}
+function detallePie(el){
+  const dim = el.dataset.d, R = PIE_DATA[dim]; if(!R) return;
+  const o = R.rebanadas[+el.dataset.s]; if(!o) return;
+  const tipo = dim === 'dep' ? 'región' : 'variedad';
+  $('tipBody').innerHTML = `<div class="tt">${o.nom} · ${nombreSeleccion()}</div>
+    <div class="ln"><span>Volumen del periodo</span><b>${fmtT(o.t)}</b></div>
+    <div class="ln"><span>Participación</span><b>${fmtP(o.p)}</b></div>` +
+    (o.otras ? `<div class="ln"><span>Agrupa</span><b>${o.otras} ${dim === 'dep' ? 'regiones' : 'variedades'}</b></div>`
+             : `<div class="ln"><span>Puesto</span><b>${o.k}.º de ${R.items.length} por volumen</b></div>`) +
+    `<div class="ln"><span>Total ${ANIO}${mesTope(ANIO) < 12 ? ' (ene–' + MESL[mesTope(ANIO)].slice(0,3) + '.)' : ''}</span><b>${fmtT(R.tot)}</b></div>`;
+  $('tip').classList.add('on');
+}
+document.querySelector('.pies').addEventListener('click', e => {
+  const el = e.target.closest('[data-d][data-s]'); if(el) detallePie(el);
+});
+document.querySelector('.pies').addEventListener('keydown', e => {
+  if(e.key !== 'Enter' && e.key !== ' ') return;
+  const el = e.target.closest('[data-d][data-s]'); if(el){ e.preventDefault(); detallePie(el); }
+});
+
 /* ---------- arranque ---------- */
 $('stamp').textContent = `Actualizado al ${D.meta.dia_max} de ${MESL[D.meta.mes_max]} de ${D.meta.anio_max}`;
 $('pie').textContent = ` Último dato: ${D.meta.fecha_max}. ${fmt(D.meta.n_registros,0)} registros procesados.`;
@@ -819,10 +959,12 @@ $('years').addEventListener('click', e => {
   $('yLab').textContent = ANIO;
   b.scrollIntoView({behavior:'smooth', block:'nearest', inline:'center'});
   $('tip').classList.remove('on');
-  CACHE={}; pintaKPIs(); pintaCal();
+  CACHE={}; pintaKPIs(); pintaCal(); pintaPies();
 });
-$('productos').innerHTML = '<button data-p="all" aria-pressed="true">Todos</button>' + D.prods
-  .map((n,i)=>`<button data-p="${i}" aria-pressed="false">${nomP(n)}</button>`).join('');
+$('productos').innerHTML = D.prods
+  .map((n,i)=>`<button data-p="${i}" aria-pressed="${i===PRODUCTO}">${nomP(n)}</button>`).join('');
+S.prods = new Set([PRODUCTO]);
+$('pLab').textContent = nombreSeleccion();
 $('productos').addEventListener('click', e=>{
   const b=e.target.closest('button[data-p]'); if(!b) return;
   PRODUCTO=b.dataset.p==='all' ? null : +b.dataset.p;
@@ -831,7 +973,7 @@ $('productos').addEventListener('click', e=>{
   $('pLab').textContent=nombreSeleccion();
   b.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});
   CACHE={}; $('tip').classList.remove('on');
-  pintaKPIs(); pintaCal();
+  pintaKPIs(); pintaCal(); pintaPies();
 });
 $('segPeriodo').addEventListener('click',e=>{
   const b=e.target.closest('button'); if(!b)return;
@@ -852,6 +994,7 @@ $('tipX').addEventListener('click', () => {
 });
 pintaKPIs();
 pintaCal();
+pintaPies();
 </script>
 
 <!-- Botón para volver al portal -->
