@@ -1067,7 +1067,8 @@ function chart(v,mode){
 
 
 
-  const px=x(i), py=y(p), value=axis.labels[i]+': '+amount(p);
+  const dateLabel=axis.labels[i].replace(/^(\d{2})\/(\d{2})$/,(_,day,month)=>Number(day)+' '+['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][Number(month)-1]);
+  const px=x(i), py=y(p), value=dateLabel+': '+amount(p);
 
 
 
