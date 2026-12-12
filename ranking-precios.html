@@ -684,14 +684,22 @@ table{border-collapse:collapse;width:100%;min-width:665px;font-variant-numeric:t
 .shell>table>thead th:nth-child(2){text-align:left}
 .shell>table>tbody>tr:not(.detail)>td:nth-child(2){white-space:normal}
 .shell .more{min-width:44px;min-height:44px;float:right}
-.detail .summary-variety{font-size:14px;font-weight:750;margin-bottom:6px}
+.cultivo-header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.summary-variety{font-size:13px;color:var(--muted);margin:2px 0 6px}
+.summary-values{white-space:normal}
+.shell>table>tbody>tr:not(.detail),.rank-up .shell>table>tbody>tr:not(.detail){background:#fff}
+.shell>table>tbody>tr:not(.detail)>td.rank{vertical-align:top;padding-top:20px}
 .summary-values{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:0 0 10px;max-width:720px}
 .summary-values>div{background:#e6f4ea;border-radius:7px;text-align:center;padding:6px 3px}
 .summary-values dt{font-size:11px;font-weight:650;color:var(--muted)}
 .summary-values dd{margin:0;font-weight:750}
 .rank-up .summary-values>div{background:#f9eeec}
 .rank-up .summary-values>div:last-child{background:#f7ded9;color:var(--red)}
-@media(max-width:760px){.shell .more{float:none}.detail .summary-values dd{font-size:13px}}
+@media(max-width:760px){.shell .more{float:none}.summary-values dd{font-size:13px}
+ .shell>table>tbody>tr:not(.detail)>td:nth-child(2){display:block;padding-left:0}
+ .shell>table>tbody>tr:not(.detail)>td.rank{align-self:start;padding-top:13px}
+ .cultivo-header{padding-left:22px}
+ .summary-values{margin-bottom:0}}
 </style>
 
 
@@ -1178,10 +1186,7 @@ function details(r,labels,id,mode){
 
 
 
- const metrics=[[labels[0],amount(r.current)],[labels[1],amount(r.previous)],['Variación',pct(r.rate)]];
- const summary='<p class="summary-variety">'+escape(r.variety)+'</p><dl class="summary-values">'
-  +metrics.map(([label,value])=>'<div><dt>'+label+'</dt><dd>'+value+'</dd></div>').join('')+'</dl>';
- return '<tr id="'+id+'" class="detail" hidden><td colspan="2">'+summary+table+charts+'</td></tr>';
+ return '<tr id="'+id+'" class="detail" hidden><td colspan="2">'+table+charts+'</td></tr>';
 
 
 
@@ -1245,7 +1250,10 @@ function table(mode,kind){
 
 
 
-  return '<tr><td class="rank">'+(i+1)+'</td><td><span class="item">'+escape(r.product)+icon+'</span><button class="more" aria-expanded="false" aria-controls="'+id+'" aria-label="Ver detalle de '+escape(r.product)+'">+</button></td></tr>'+details(r,l,id,mode);
+ const metrics=[[l[0],amount(r.current)],[l[1],amount(r.previous)],['Variación',pct(r.rate)]];
+ const summary='<p class="summary-variety">'+escape(r.variety)+'</p><dl class="summary-values">'
+  +metrics.map(([label,value])=>'<div><dt>'+label+'</dt><dd>'+value+'</dd></div>').join('')+'</dl>';
+  return '<tr><td class="rank">'+(i+1)+'</td><td><div class="cultivo-header"><span class="item">'+escape(r.product)+icon+'</span><button class="more" aria-expanded="false" aria-controls="'+id+'" aria-label="Ver detalle de '+escape(r.product)+'">+</button></div>'+summary+'</td></tr>'+details(r,l,id,mode);
 
 
 
