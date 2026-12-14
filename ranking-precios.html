@@ -685,6 +685,8 @@ table{border-collapse:collapse;width:100%;min-width:665px;font-variant-numeric:t
 .shell>table>tbody>tr:not(.detail)>td:nth-child(2){white-space:normal}
 .shell .more{min-width:44px;min-height:44px;float:right}
 .cultivo-header{display:flex;align-items:center;gap:6px}
+.ranking-summary .ranking-action{width:54px;text-align:center}
+.ranking-summary .ranking-action .more{float:none;margin:0}
 .ranking-summary .ranking-row>td{vertical-align:middle}
 .rank-down .ranking-summary{--summary-odd:#f5f8f6;--summary-even:#fff}
 .rank-up .ranking-summary{--summary-odd:#fcecea;--summary-even:#fff4f2}
@@ -702,9 +704,17 @@ table{border-collapse:collapse;width:100%;min-width:665px;font-variant-numeric:t
  .ranking-summary>thead>tr>th,
  .shell>.ranking-summary>tbody>tr.ranking-row>td{padding:6px 3px;font-size:clamp(9px,2.9vw,13px);white-space:normal;overflow-wrap:anywhere;border-bottom:1px solid var(--line)}
  .ranking-summary>thead>tr>th:first-child{width:6%}
- .ranking-summary>thead>tr>th:nth-child(2){width:24%}
- .ranking-summary>thead>tr>th:nth-child(3){width:25%}
- .ranking-summary>thead>tr>th:nth-child(n+4){width:15%}
+ .ranking-summary>thead>tr>th:nth-child(2){width:21%}
+ .ranking-summary>thead>tr>th:nth-child(3){width:19%}
+ .ranking-summary>thead>tr>th:nth-child(4),.ranking-summary>thead>tr>th:nth-child(5){width:14%}
+ .ranking-summary>thead>tr>th:nth-child(6){width:17%}
+ .ranking-summary>thead>tr>th.ranking-action{width:9%}
+ .shell>.ranking-summary>tbody>tr.ranking-row>td.ranking-action{padding-inline:0}
+ .ranking-summary .ranking-action .more{min-width:0;width:100%;max-width:36px;padding-inline:0}
+ .ranking-summary>thead>tr>th:nth-child(6),
+ .shell>.ranking-summary>tbody>tr.ranking-row>td.delta,
+ .ranking-summary .detail table th:last-child,
+ .ranking-summary .detail table td:last-child{white-space:nowrap;overflow-wrap:normal}
  .ranking-summary .cultivo-header{flex-wrap:wrap;gap:2px}
  .ranking-summary .item{display:inline;min-width:0}
  .ranking-summary .item img{width:15px;height:15px;vertical-align:middle;margin-left:2px}
@@ -1197,7 +1207,7 @@ function details(r,labels,id,mode){
 
 
 
- return '<tr id="'+id+'" class="detail" hidden><td colspan="6">'+table+charts+'</td></tr>';
+ return '<tr id="'+id+'" class="detail" hidden><td colspan="7">'+table+charts+'</td></tr>';
 
 
 
@@ -1261,7 +1271,7 @@ function table(mode,kind){
 
 
 
-  return '<tr class="ranking-row"><td class="rank">'+(i+1)+'</td><td><div class="cultivo-header"><span class="item">'+escape(r.product)+icon+'</span><button class="more" aria-expanded="false" aria-controls="'+id+'" aria-label="Ver detalle de '+escape(r.product)+'">+</button></div></td><td class="ranking-variety">'+escape(r.variety)+'</td><td class="ranking-price">'+amount(r.current)+'</td><td class="ranking-price">'+amount(r.previous)+'</td><td class="ranking-price delta '+(kind==='up'?'up':'')+'">'+pct(r.rate)+'</td></tr>'+details(r,l,id,mode);
+  return '<tr class="ranking-row"><td class="rank">'+(i+1)+'</td><td><div class="cultivo-header"><span class="item">'+escape(r.product)+icon+'</span></div></td><td class="ranking-variety">'+escape(r.variety)+'</td><td class="ranking-price">'+amount(r.current)+'</td><td class="ranking-price">'+amount(r.previous)+'</td><td class="ranking-price delta '+(kind==='up'?'up':'')+'">'+pct(r.rate)+'</td><td class="ranking-action"><button class="more" aria-expanded="false" aria-controls="'+id+'" aria-label="Ver detalle de '+escape(r.product)+'">+</button></td></tr>'+details(r,l,id,mode);
 
 
 
@@ -1285,7 +1295,7 @@ function table(mode,kind){
 
 
 
- return '<table class="ranking-summary" aria-label="'+(kind==='up'?'Ranking de alzas':'Ranking de bajas')+'"><thead><tr><th>N.°</th><th>Producto</th><th>Variedad</th><th>'+l[0]+'</th><th>'+l[1]+'</th><th>Var. %</th></tr></thead><tbody>'+entries+'</tbody></table>';
+ return '<table class="ranking-summary" aria-label="'+(kind==='up'?'Ranking de alzas':'Ranking de bajas')+'"><thead><tr><th>N.°</th><th>Producto</th><th>Variedad</th><th>'+l[0]+'</th><th>'+l[1]+'</th><th>Var. %</th><th class="ranking-action" aria-label="Detalle"></th></tr></thead><tbody>'+entries+'</tbody></table>';
 
 
 
